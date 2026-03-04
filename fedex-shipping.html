@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FedEx Shipping Department</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #f8f8f8;
+    margin: 0;
+    padding: 0;
+    color: #000;
+    font-weight: bold;
+  }
+
+  .fedex-logo {
+    position: absolute;
+    top: 15px;
+    left: 25px;
+    font-size: 28px;
+    font-weight: bold;
+  }
+  .fedex-logo span:first-child { color: #4D148C; }
+  .fedex-logo span:last-child { color: #FF6600; }
+
+  .tm { font-size: 12px; vertical-align: super; color: #000; }
+
+  .container {
+    max-width: 500px;
+    background: #fff;
+    margin: 80px auto;
+    padding: 20px 25px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    position: relative;
+  }
+
+  .header-img {
+    width: 100%;
+    border-radius: 10px;
+    margin-top: 15px;
+    object-fit: cover;
+    max-height: 200px;
+  }
+
+  h2 { text-align: center; margin-top: 15px; color: #000; }
+
+  .info { margin-top: 15px; line-height: 1.5; }
+  .info b { text-decoration: underline; }
+
+  .options { margin-top: 25px; }
+
+  .option {
+    background: #fff;
+    border: 2px solid #ccc;
+    padding: 12px 15px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .option input { 
+    margin-right: 10px; 
+    width: 18px;
+    height: 18px;
+    accent-color: #4D148C;
+  }
+
+  .option:hover { border-color: #4D148C; }
+  .option.selected {
+    border-color: #4D148C;
+    background: #f6f2ff;
+  }
+
+  #payment-section {
+    display: none;
+    margin-top: 30px;
+    animation: fadeIn 0.3s ease-in;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  label {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 5px;
+    font-size: 14px;
+  }
+
+  input[type="tel"], input[type="text"], textarea {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border-radius: 6px;
+    border: 2px solid #ccc;
+    outline: none;
+    color: #000;
+    font-weight: bold;
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color 0.2s;
+  }
+
+  input[type="tel"]:focus, input[type="text"]:focus, textarea:focus {
+    border-color: #4D148C;
+  }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  .submit-btn {
+    display: none;
+    margin-top: 25px;
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #fff;
+    background-color: #4D148C;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out, background 0.2s;
+  }
+
+  .submit-btn:hover:not(:disabled) { background-color: #3a0f6c; }
+  .submit-btn.show { display: block; opacity: 1; }
+  .submit-btn:disabled {
+    background-color: #999;
+    cursor: not-allowed;
+  }
+
+  .required { color: #d32f2f; }
+  .error-message {
+    color: #d32f2f;
+    font-size: 13px;
+    margin-top: 5px;
+    display: none;
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #fff;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 500px) {
+    .container { margin: 60px 15px 20px; }
+    .fedex-logo { left: 15px; font-size: 24px; top: 10px; }
+  }
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<div class="fedex-logo">
+  <span>Fed</span><span>Ex</span><span class="tm">™</span>
+</div>
+
+<div class="container">
+  <img class="header-img" src="assets/fedex_hand_at_the_top.jpg" alt="FedEx delivery photo" onerror="this.style.display='none'">
+
+  <h2>FedEx Shipping Department</h2>
+
+  <div class="info">
+    <p><b>CONGRATULATIONS!</b> Your winning info has been approved by FedEx delivery department. Kindly note that you're to pay for the shipment in order to get a tracking number.</p>
+    <p><b>NOTE:</b> Your cash package has been scheduled for delivery to the provided address. Please select the delivery service you want and how much you are able to pay for shipping.</p>
+  </div>
+
+  <div class="options">
+    <p><b>Shipping costs <span class="required">*</span></b></p>
+    <div class="option" data-value="1 day - $320">
+      <input type="radio" name="shipping" value="1 day - $320"> 
+      <span>1 day - $320</span>
+    </div>
+    <div class="option" data-value="2 days - $202">
+      <input type="radio" name="shipping" value="2 days - $202"> 
+      <span>2 days - $202</span>
+    </div>
+    <div class="option" data-value="3 days - $175">
+      <input type="radio" name="shipping" value="3 days - $175"> 
+      <span>3 days - $175</span>
+    </div>
+    <div class="option" data-value="4 days - $150">
+      <input type="radio" name="shipping" value="4 days - $150"> 
+      <span>4 days - $150</span>
+    </div>
+    <div class="option" data-value="5 days - $125">
+      <input type="radio" name="shipping" value="5 days - $125"> 
+      <span>5 days - $125</span>
+    </div>
+    <div class="option" data-value="6 days - $115">
+      <input type="radio" name="shipping" value="6 days - $115"> 
+      <span>6 days - $115</span>
+    </div>
+    <div class="option" data-value="7 days - $105">
+      <input type="radio" name="shipping" value="7 days - $105"> 
+      <span>7 days - $105</span>
+    </div>
+  </div>
+
+  <!-- PAYMENT SECTION NOW ONLY CONTAINS PERSONAL INFO -->
+  <div id="payment-section">
+    <label for="name">Full Name <span class="required">*</span></label>
+    <input type="text" id="name" placeholder="Enter your full name" autocomplete="name">
+    <span class="error-message" id="nameError">Please enter your full name</span>
+
+    <label for="phone">Phone Number <span class="required">*</span></label>
+    <input type="tel" id="phone" placeholder="Enter your phone number" autocomplete="tel">
+    <span class="error-message" id="phoneError">Please enter your phone number</span>
+
+    <label for="address">Delivery Address (with city/state/ZIP) <span class="required">*</span></label>
+    <textarea id="address" placeholder="Enter your full delivery address including city, state, and ZIP code" autocomplete="street-address"></textarea>
+    <span class="error-message" id="addressError">Please enter your delivery address</span>
+
+    <label for="altContact">Alternate Contact (optional)</label>
+    <input type="tel" id="altContact" placeholder="Enter an alternate contact number (optional)" autocomplete="tel">
+
+    <button class="submit-btn" id="submitBtn">Continue to Payment</button>
+  </div>
+</div>
+
+<script>
+  const options = document.querySelectorAll('.option');
+  const paymentSection = document.getElementById('payment-section');
+  const submitBtn = document.getElementById('submitBtn');
+  const inputs = {
+    name: document.getElementById('name'),
+    phone: document.getElementById('phone'),
+    address: document.getElementById('address'),
+    altContact: document.getElementById('altContact')
+  };
+
+  let selectedShipping = null;
+  let isSubmitting = false;
+
+  // Shipping option selection
+  options.forEach(opt => {
+    opt.addEventListener('click', (e) => {
+      if (e.target.type === 'radio') return;
+      
+      options.forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      opt.querySelector('input').checked = true;
+      selectedShipping = opt.dataset.value;
+      paymentSection.style.display = 'block';
+      paymentSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      checkFormCompletion();
+    });
+
+    const radio = opt.querySelector('input');
+    radio.addEventListener('change', () => {
+      options.forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      selectedShipping = opt.dataset.value;
+      paymentSection.style.display = 'block';
+      paymentSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      checkFormCompletion();
+    });
+  });
+
+  // Input validation
+  Object.values(inputs).forEach(input => {
+    input.addEventListener('input', () => {
+      checkFormCompletion();
+      const errorEl = document.getElementById(input.id + 'Error');
+      if (errorEl) errorEl.style.display = 'none';
+    });
+  });
+
+  function validateInputs() {
+    let isValid = true;
+    
+    if (!inputs.name.value.trim()) {
+      document.getElementById('nameError').style.display = 'block';
+      isValid = false;
+    }
+    if (!inputs.phone.value.trim()) {
+      document.getElementById('phoneError').style.display = 'block';
+      isValid = false;
+    }
+    if (!inputs.address.value.trim()) {
+      document.getElementById('addressError').style.display = 'block';
+      isValid = false;
+    }
+    
+    return isValid;
+  }
+
+  function checkFormCompletion() {
+    const allFilled =
+      inputs.name.value.trim() &&
+      inputs.phone.value.trim() &&
+      inputs.address.value.trim() &&
+      selectedShipping;
+
+    if (allFilled) {
+      submitBtn.classList.add('show');
+    } else {
+      submitBtn.classList.remove('show');
+    }
+  }
+
+  submitBtn.addEventListener('click', async () => {
+    if (isSubmitting) return;
+    
+    if (!validateInputs()) return;
+
+    isSubmitting = true;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner"></span>Processing...';
+
+    const data = {
+      name: inputs.name.value.trim(),
+      phone: inputs.phone.value.trim(),
+      address: inputs.address.value.trim(),
+      altContact: inputs.altContact.value.trim(),
+      shipping: selectedShipping,
+      payment: "To be completed on next page",   // ← dummy value so backend accepts
+      timestamp: new Date().toLocaleString()
+    };
+
+    try {
+      const res = await fetch("/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+
+      const result = await res.json();
+
+      if (res.ok && result.status === "ok") {
+        window.location.href = `/payment?id=${result.submissionId}`;
+      } else {
+        alert("❌ " + (result.error || "Something went wrong."));
+        resetButton();
+      }
+    } catch (err) {
+      alert("⚠️ Failed to send data. Please check connection and try again.");
+      console.error("Submit error:", err);
+      resetButton();
+    }
+  });
+
+  function resetButton() {
+    isSubmitting = false;
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Continue to Payment";
+  }
+</script>
+
+</body>
+</html>

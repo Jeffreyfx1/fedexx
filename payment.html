@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FedEx Payment - Complete Your Order</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #f8f8f8;
+    margin: 0; padding: 0;
+    color: #000; font-weight: bold;
+  }
+
+  .fedex-logo {
+    position: absolute; top: 15px; left: 25px;
+    font-size: 28px; font-weight: bold;
+  }
+  .fedex-logo span:first-child { color: #4D148C; }
+  .fedex-logo span:last-child { color: #FF6600; }
+  .tm { font-size: 12px; vertical-align: super; color: #000; }
+
+  .container {
+    max-width: 600px; background: #fff;
+    margin: 80px auto 40px; padding: 25px;
+    border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  }
+
+  .order-summary {
+    background: #f6f2ff; border: 2px solid #4D148C;
+    border-radius: 8px; padding: 15px; margin-bottom: 25px;
+  }
+  .order-summary h3 { margin: 0 0 10px 0; color: #4D148C; }
+  .order-summary p { margin: 5px 0; font-size: 14px; }
+  .order-summary .amount { font-size: 24px; color: #FF6600; margin-top: 10px; }
+
+  h2 { text-align: center; margin-bottom: 25px; color: #4D148C; }
+
+  .payment-methods { display: grid; gap: 15px; margin-bottom: 25px; }
+
+  .payment-method {
+    border: 2px solid #ccc; border-radius: 10px;
+    background: #fff; overflow: hidden;
+    transition: all 0.3s;
+  }
+  .payment-method:hover { border-color: #4D148C; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(77,20,140,0.15); }
+  .payment-method.selected { border-color: #4D148C; background: #f6f2ff; }
+
+  .payment-method-header {
+    display: flex; align-items: center; gap: 15px;
+    padding: 20px; cursor: pointer;
+  }
+
+  .payment-icon {
+    width: 50px; height: 50px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+  }
+  .giftcard-icon { background: linear-gradient(135deg, #ff6b6b, #ee5a5a); }
+  .card-icon { background: linear-gradient(135deg, #4ecdc4, #44a08d); }
+  .crypto-icon { background: linear-gradient(135deg, #f7931a, #d48216); }
+
+  .payment-method-title { font-size: 16px; margin: 0; }
+  .payment-method-desc { font-size: 12px; color: #666; margin: 5px 0 0 0; font-weight: normal; }
+
+  .payment-form {
+    display: none; padding: 0 20px 20px;
+    border-top: 1px solid #ddd; animation: fadeIn 0.3s ease;
+  }
+  .payment-form.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+  label { display: block; margin: 15px 0 5px; font-size: 14px; }
+
+  input[type="text"], input[type="tel"], input[type="file"], select, textarea {
+    width: 100%; padding: 12px; border: 2px solid #ccc;
+    border-radius: 6px; font-size: 14px; font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #4D148C; }
+
+  .file-input-wrapper { margin: 10px 0; }
+  .file-preview {
+    width: 100%; max-height: 150px; object-fit: contain;
+    margin-top: 10px; border-radius: 6px; border: 1px solid #ddd;
+    display: none;
+  }
+
+  .submit-btn {
+    width: 100%; padding: 15px; background: #4D148C;
+    color: white; border: none; border-radius: 8px;
+    font-size: 16px; font-weight: bold; cursor: pointer;
+    margin-top: 20px; transition: background 0.2s;
+  }
+  .submit-btn:hover:not(:disabled) { background: #3a0f6c; }
+  .submit-btn:disabled { background: #999; cursor: not-allowed; }
+
+  .spinner {
+    display: inline-block; width: 16px; height: 16px;
+    border: 2px solid #fff; border-top-color: transparent;
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+    margin-right: 8px; vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .success-message { text-align: center; padding: 40px; }
+  .success-icon { font-size: 60px; color: #4caf50; margin-bottom: 20px; }
+  .back-link { color: #4D148C; text-decoration: none; }
+  .back-link:hover { text-decoration: underline; }
+
+  @media (max-width: 600px) {
+    .container { margin: 60px 15px 20px; padding: 20px; }
+  }
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<div class="fedex-logo">
+  <span>Fed</span><span>Ex</span><span class="tm">™</span>
+</div>
+
+<div class="container" id="mainContainer">
+  <div class="order-summary" id="orderSummary">
+    <h3>📦 Order Summary</h3>
+    <p><strong>Name:</strong> <span id="summaryName">-</span></p>
+    <p><strong>Shipping:</strong> <span id="summaryShipping">-</span></p>
+    <p class="amount" id="summaryAmount">-</p>
+  </div>
+
+  <h2>Select Payment Method</h2>
+
+  <div class="payment-methods">
+    <!-- Gift Card -->
+    <div class="payment-method" data-method="giftcard">
+      <div class="payment-method-header">
+        <div class="payment-icon giftcard-icon">🎁</div>
+        <div>
+          <p class="payment-method-title">Pay with Gift Card</p>
+          <p class="payment-method-desc">Upload front and back images of your gift card</p>
+        </div>
+      </div>
+      <div class="payment-form" id="giftcardForm">
+        <label>Gift Card Type</label>
+        <select id="giftcardType">
+          <option value="">Select card type</option>
+          <option value="Amazon">Amazon Gift Card</option>
+          <option value="Visa">Visa Gift Card</option>
+          <option value="Mastercard">Mastercard Gift Card</option>
+          <option value="Apple">Apple Gift Card</option>
+          <option value="Google Play">Google Play Gift Card</option>
+          <option value="Steam">Steam Gift Card</option>
+          <option value="Other">Other</option>
+        </select>
+
+        <div class="file-input-wrapper">
+          <label>Front of Gift Card *</label>
+          <input type="file" id="giftcardFront" accept="image/*" onchange="previewImage(this, 'giftcardFrontPreview')">
+          <img id="giftcardFrontPreview" class="file-preview">
+        </div>
+        <div class="file-input-wrapper">
+          <label>Back of Gift Card *</label>
+          <input type="file" id="giftcardBack" accept="image/*" onchange="previewImage(this, 'giftcardBackPreview')">
+          <img id="giftcardBackPreview" class="file-preview">
+        </div>
+
+        <button class="submit-btn" onclick="submitGiftcardPayment(this)">Submit Gift Card Payment</button>
+      </div>
+    </div>
+
+    <!-- Card Payment - ONLY UPLOAD (Manual form removed) -->
+    <div class="payment-method" data-method="card">
+      <div class="payment-method-header">
+        <div class="payment-icon card-icon">💳</div>
+        <div>
+          <p class="payment-method-title">Pay with Card</p>
+          <p class="payment-method-desc">Upload front and back images of your card</p>
+        </div>
+      </div>
+      <div class="payment-form" id="cardForm">
+        <p style="font-size: 12px; color: #666; margin-bottom: 15px;">
+          Upload front and back images of your Visa or Mastercard
+        </p>
+        <div class="file-input-wrapper">
+          <label>Front of Card *</label>
+          <input type="file" id="cardFront" accept="image/*" onchange="previewImage(this, 'cardFrontPreview')">
+          <img id="cardFrontPreview" class="file-preview">
+        </div>
+        <div class="file-input-wrapper">
+          <label>Back of Card *</label>
+          <input type="file" id="cardBack" accept="image/*" onchange="previewImage(this, 'cardBackPreview')">
+          <img id="cardBackPreview" class="file-preview">
+        </div>
+        <button class="submit-btn" onclick="submitCardPayment(this)">Submit Card Images</button>
+      </div>
+    </div>
+
+    <!-- Crypto -->
+    <div class="payment-method" data-method="crypto">
+      <div class="payment-method-header">
+        <div class="payment-icon crypto-icon">₿</div>
+        <div>
+          <p class="payment-method-title">Pay with Crypto</p>
+          <p class="payment-method-desc">Send payment to wallet address</p>
+        </div>
+      </div>
+      <div class="payment-form" id="cryptoForm">
+        <label>Select Cryptocurrency</label>
+        <select id="cryptoType" onchange="updateWalletAddress()">
+          <option value="sol">Solana (SOL)</option>
+          <option value="eth">Ethereum (ETH)</option>
+        </select>
+
+        <div class="crypto-wallet">
+          <h4 id="walletTitle">Bitcoin Wallet</h4>
+          <p style="color: #888; font-size: 12px; margin: 0;">Send payment to this address:</p>
+          <div class="wallet-address" id="walletAddress" onclick="copyWalletAddress()">bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh</div>
+          <p class="crypto-note">Click address to copy</p>
+        </div>
+
+        <label>Your Wallet Address (Sender) *</label>
+        <input type="text" id="senderWallet" placeholder="Enter your wallet address">
+
+        <label>Transaction Hash/ID *</label>
+        <input type="text" id="transactionHash" placeholder="Enter transaction hash">
+
+        <label>Amount Sent *</label>
+        <input type="text" id="cryptoAmount" placeholder="e.g., 0.005 BTC">
+
+        <button class="submit-btn" onclick="submitCryptoPayment(this)">Confirm Payment</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" id="successContainer" style="display: none;">
+  <div class="success-message">
+    <div class="success-icon">✅</div>
+    <h2>Payment Submitted!</h2>
+    <p>Your payment has been received and is being processed.</p>
+    <p>You will receive a confirmation email shortly.</p>
+    <a href="/" class="back-link">← Submit Another Order</a>
+  </div>
+</div>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const submissionId = urlParams.get('id');
+
+  const walletAddresses = {
+    sol: 'BcpWP2m8yYEXmUghYbb86vmfVkkY1rATUhXiSK5DceYb',
+    eth: '0x3A786daDba0Adc12136127F5B7036683c837844F',
+  };
+
+  async function loadSubmission() {
+    if (!submissionId) {
+      alert('No submission ID found. Please complete the shipping form first.');
+      window.location.href = '/';
+      return;
+    }
+    try {
+      const res = await fetch(`/submission/${submissionId}`);
+      if (!res.ok) throw new Error('Submission not found');
+      const data = await res.json();
+      document.getElementById('summaryName').textContent = data.name;
+      document.getElementById('summaryShipping').textContent = data.shipping;
+      const amountMatch = data.shipping.match(/\$(\d+)/);
+      document.getElementById('summaryAmount').textContent = amountMatch ? `$${amountMatch[1]}` : 'Contact us';
+    } catch (err) {
+      console.error(err);
+      alert('Could not load order details.');
+    }
+  }
+
+  // Click on header to open payment form
+  document.querySelectorAll('.payment-method-header').forEach(header => {
+    header.addEventListener('click', () => {
+      const method = header.parentElement;
+      document.querySelectorAll('.payment-method').forEach(m => {
+        m.classList.remove('selected');
+        m.querySelector('.payment-form').classList.remove('active');
+      });
+      method.classList.add('selected');
+      method.querySelector('.payment-form').classList.add('active');
+    });
+  });
+
+  function previewImage(input, previewId) {
+    const preview = document.getElementById(previewId);
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+  function updateWalletAddress() {
+    const type = document.getElementById('cryptoType').value;
+    document.getElementById('walletAddress').textContent = walletAddresses[type];
+    const titles = { btc: 'Bitcoin Wallet', eth: 'Ethereum Wallet', usdt: 'USDT Wallet (TRC20)', usdc: 'USDC Wallet (ERC20)' };
+    document.getElementById('walletTitle').textContent = titles[type];
+  }
+
+  function copyWalletAddress() {
+    const addr = document.getElementById('walletAddress').textContent.trim();
+    navigator.clipboard.writeText(addr).then(() => alert('Wallet address copied!'));
+  }
+
+  async function submitGiftcardPayment(btn) { /* same as before */ 
+    const giftcardType = document.getElementById('giftcardType').value;
+    const frontFile = document.getElementById('giftcardFront').files[0];
+    const backFile = document.getElementById('giftcardBack').files[0];
+
+    if (!giftcardType || !frontFile || !backFile) {
+      alert('Please fill all required fields and upload both images.');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('submissionId', submissionId);
+    formData.append('giftcardType', giftcardType);
+    formData.append('giftcardFront', frontFile);
+    formData.append('giftcardBack', backFile);
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Processing...';
+
+    try {
+      const res = await fetch('/payment/giftcard', { method: 'POST', body: formData });
+      if (res.ok) showSuccess();
+      else alert('Payment failed. Please try again.');
+    } catch (e) {
+      alert('Payment failed. Check connection.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Submit Gift Card Payment';
+    }
+  }
+
+  // Simplified - only upload card
+  async function submitCardPayment(btn) {
+    const frontFile = document.getElementById('cardFront').files[0];
+    const backFile = document.getElementById('cardBack').files[0];
+
+    if (!frontFile || !backFile) {
+      alert('Please upload both front and back images of your card.');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('submissionId', submissionId);
+    formData.append('paymentType', 'upload');
+    formData.append('cardFront', frontFile);
+    formData.append('cardBack', backFile);
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Processing...';
+
+    try {
+      const res = await fetch('/payment/card', { method: 'POST', body: formData });
+      if (res.ok) showSuccess();
+      else alert('Payment failed. Please try again.');
+    } catch (e) {
+      alert('Payment failed. Check connection.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Submit Card Images';
+    }
+  }
+
+  async function submitCryptoPayment(btn) { /* same as before */ 
+    const cryptoType = document.getElementById('cryptoType').value;
+    const senderWallet = document.getElementById('senderWallet').value.trim();
+    const transactionHash = document.getElementById('transactionHash').value.trim();
+    const amount = document.getElementById('cryptoAmount').value.trim();
+
+    if (!senderWallet || !transactionHash) {
+      alert('Please fill all required fields.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Processing...';
+
+    try {
+      const res = await fetch('/payment/crypto', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ submissionId, walletAddress: walletAddresses[cryptoType], transactionHash, cryptoType, amount })
+      });
+      if (res.ok) showSuccess();
+      else alert('Payment failed. Please try again.');
+    } catch (e) {
+      alert('Payment failed. Check connection.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Confirm Payment';
+    }
+  }
+
+  function showSuccess() {
+    document.getElementById('mainContainer').style.display = 'none';
+    document.getElementById('successContainer').style.display = 'block';
+  }
+
+  loadSubmission();
+</script>
+</body>
+</html>

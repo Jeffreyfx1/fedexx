@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FedEx Admin Login</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #f5f5f5;
+    color: #000;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  .login-box {
+    background: #fff;
+    padding: 35px 40px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 360px;
+    margin: 20px;
+  }
+
+  .fedex-logo {
+    font-size: 32px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .fedex-logo span:first-child { color: #4D148C; }
+  .fedex-logo span:last-child { color: #FF6600; }
+
+  h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #4D148C;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+  }
+
+  label {
+    font-weight: bold;
+    margin-bottom: 6px;
+    font-size: 14px;
+  }
+
+  input {
+    padding: 12px;
+    margin-bottom: 18px;
+    border: 1.5px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus {
+    border-color: #4D148C;
+  }
+
+  button {
+    background: #4D148C;
+    color: #fff;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  button:hover:not(:disabled) {
+    background: #5c1cb3;
+  }
+
+  button:disabled {
+    background: #999;
+    cursor: not-allowed;
+  }
+
+  .error {
+    color: #d32f2f;
+    text-align: center;
+    margin-bottom: 15px;
+    font-size: 14px;
+    min-height: 20px;
+  }
+
+  .success {
+    color: #388e3c;
+    text-align: center;
+    margin-bottom: 15px;
+    font-size: 14px;
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 12px;
+    color: #777;
+  }
+
+  .footer a {
+    color: #4D148C;
+    text-decoration: none;
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #fff;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+</style>
+<base target="_blank">
+</head>
+<body>
+  <div class="login-box">
+    <div class="fedex-logo"><span>Fed</span><span>Ex</span><sup>TM</sup></div>
+    <h2>Admin Login</h2>
+    <form id="loginForm">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" required autocomplete="username" />
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required autocomplete="current-password" />
+
+      <p id="errorMsg" class="error"></p>
+
+      <button type="submit" id="loginBtn">Login</button>
+    </form>
+    <div class="footer">
+      ©2026 FedEx Delivery System<br>
+      Made with ❤️ by <a href="https://github.com/Jeffreyfx1">Jephter Tech</a>
+    </div>
+  </div>
+
+  <script>
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const errorMsg = document.getElementById("errorMsg");
+    const loginBtn = document.getElementById("loginBtn");
+
+    // Clear previous errors
+    errorMsg.textContent = "";
+
+    if (!username || !password) {
+      errorMsg.textContent = "Please enter both username and password";
+      return;
+    }
+
+    // Show loading state
+    loginBtn.disabled = true;
+    loginBtn.innerHTML = '<span class="spinner"></span>Logging in...';
+
+    try {
+      const res = await fetch("/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        // Redirect to submissions page on success
+        window.location.href = "/submissions";
+      } else {
+        errorMsg.textContent = data.error || "Invalid username or password";
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Login";
+      }
+    } catch (err) {
+      errorMsg.textContent = "Error connecting to server. Please try again.";
+      console.error("Login error:", err);
+      loginBtn.disabled = false;
+      loginBtn.textContent = "Login";
+    }
+  });
+
+  // Check if already logged in
+  fetch("/auth-status")
+    .then(res => res.json())
+    .then(data => {
+      if (data.loggedIn) {
+        window.location.href = "/submissions";
+      }
+    })
+    .catch(() => {});
+  </script>
+</body>
+</html>
